@@ -1,0 +1,73 @@
+package client;
+
+import java.io.*;
+import java.net.Socket;
+import java.util.Scanner;
+
+import common.Protocol;
+
+public class Client {
+    public static void main(String[] args) {
+        try (Socket socket = new Socket("localhost", 8080);
+             PrintWriter out = new PrintWriter(socket.getOutputStream(), true);
+             BufferedReader in = new BufferedReader(new InputStreamReader(socket.getInputStream()));
+             Scanner scanner = new Scanner(System.in)) {
+
+            // Start a thread to listen for server messages
+            new Thread(() -> {
+                try {
+                    String response;
+                    while ((response = in.readLine()) != null) {
+                        System.out.println("[CLIENT] Raw response: " + response);
+                        
+                        if (response.startsWith(Protocol.AUTH_SUCCESS)) {
+                            System.out.println("SUCCESS: Authenticated");
+                        } 
+                        else if (response.startsWith(Protocol.AUTH_FAILED)) {
+                            System.out.println("ERROR: Authentication failed");
+                        }
+                        else {
+                            System.out.println("SERVER: " + response);
+                        }
+                    }
+                } catch (IOException e) {
+                    System.err.println("Connection to server lost");
+                }
+            }).start();
+
+            // Main loop for user input
+            // In Client.java, modify the input loop:
+            while (true) {
+                String input = scanner.nextLine();
+                
+                // Add debug output
+                System.out.println("[CLIENT DEBUG] Sending: " + input);
+                
+                // Replace the auth handling block with:
+                if (input.startsWith("AUTH ")) {
+                    String[] parts = input.split(" ", 3); // Split into max 3 parts
+                    if (parts.length == 3) {
+                        // Send as space-separated (no pipe delimiter)
+                        out.println(input); // Send "AUTH alice password123" as-is
+                        System.out.println("[CLIENT] Sent auth command: " + input);
+                        continue;
+                    }
+                }
+                if (input.startsWith("REGISTER ")) {
+                    String[] parts = input.split(" ", 3); // Split into max 3 parts
+                    if (parts.length == 3) {
+                        // Send as space-separated (no pipe delimiter)
+                        out.println(input); // Send "REGISTER alice password123" as-is
+                        System.out.println("[CLIENT] Sent register command: " + input);
+                        continue;
+                    }
+                }
+                
+                // Default case (for other commands)
+                out.println(input);
+            }
+        } catch (IOException e) {
+            System.err.println("Connection failed");
+        }
+    }
+}
