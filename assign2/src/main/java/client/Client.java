@@ -32,6 +32,13 @@ public class Client {
                         else if (response.equals(Protocol.REGISTER_FAILED)) {
                             System.out.println("ERROR: Registration failed");
                         }
+                        else if (response.startsWith(Protocol.CURRENT_ROOM)) {
+                            String room = response.substring(Protocol.CURRENT_ROOM.length()).trim();
+                            System.out.println("You are in room: " + room);
+                        }
+                        else if (response.equals(Protocol.LOGOUT_SUCCESS)) {
+                            System.out.println("SUCCESS: Logged out");
+                        }
                         else {
                             System.out.println("SERVER: " + response);
                         }
@@ -67,6 +74,29 @@ public class Client {
                         System.out.println("[CLIENT] Sent register command: " + input);
                         continue;
                     }
+                }
+                if (input.startsWith("CREATE ")) {
+                    out.println(Protocol.CREATE_ROOM + " " + input.substring(7));
+                    continue;
+                }
+                if (input.startsWith("JOIN ")) {
+                    out.println(Protocol.JOIN_ROOM + " " + input.substring(5));
+                    continue;
+                }
+                if (input.startsWith("MSG ")) {
+                    String[] parts = input.split(" ", 3);
+                    if (parts.length == 3) {
+                        out.println(Protocol.SEND_MSG + " " + parts[1] + " " + parts[2]);
+                    }
+                    continue;
+                }
+                if (input.equalsIgnoreCase("WHEREAMI")) {
+                    out.println(Protocol.WHEREAMI);
+                    continue;
+                }
+                if (input.equalsIgnoreCase("LOGOUT")) {
+                    out.println(Protocol.LOGOUT);
+                    continue;
                 }
                 
                 // Default case (for other commands)

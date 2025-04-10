@@ -11,6 +11,8 @@ public class ClientHandler implements Runnable {
     private final RoomManager roomManager;
     private PrintWriter out;
     private BufferedReader in;
+    private String currentUser;
+    private String currentRoom;
 
     public ClientHandler(Socket socket, RoomManager roomManager) {
         this.clientSocket = socket;
@@ -38,39 +40,50 @@ public class ClientHandler implements Runnable {
     }
 
     private void processCommand(String command) {
-        System.out.println("[SERVER] Raw command: " + command);
-        
         if (command.startsWith(Protocol.AUTH)) {
             handleAuth(command);
             return;
         }
         if (command.startsWith(Protocol.REGISTER)) {
-            // Handle registration logic here
-            System.out.println("[SERVER] Processing register: " + command);
             handleRegister(command);
             return;
         }
-        // ... other commands ...
+        
+        // Require authentication for other commands
+        if (currentUser == null) {
+            out.println("ERROR: Not authenticated");
+            return;
+        }
+        
+        // Handle room commands
+        if (command.startsWith(Protocol.CREATE_ROOM) || 
+            command.startsWith(Protocol.JOIN_ROOM) ||
+            command.startsWith(Protocol.SEND_MSG) ||
+            command.startsWith(Protocol.WHEREAMI)) {
+            handleRoomCommands(command);
+        }
+        if (command.equals(Protocol.LOGOUT)) {
+            handleLogout();
+            return;
+        }
     }
-    
+
     private void handleAuth(String authCommand) {
         try {
-            System.out.println("[SERVER] Processing auth: " + authCommand);
-            String[] parts = authCommand.split(" ", 3); // Split into max 3 parts
-            
+            String[] parts = authCommand.split(Protocol.DELIMITER, 3);
             if (parts.length == 3) {
                 boolean isValid = UserAuthenticator.validate(parts[1], parts[2]);
-                String response = isValid ? Protocol.AUTH_SUCCESS : Protocol.AUTH_FAILED;
-                
-                System.out.println("[SERVER] Sending: " + response);
-                out.println(response);
+                if (isValid) {
+                    this.currentUser = parts[1]; // Store authenticated username
+                    out.println(Protocol.AUTH_SUCCESS);
+                } else {
+                    out.println(Protocol.AUTH_FAILED);
+                }
                 return;
             }
         } catch (Exception e) {
             System.err.println("[SERVER] Auth error: " + e.getMessage());
         }
-        
-        System.out.println("[SERVER] Invalid auth format");
         out.println(Protocol.AUTH_FAILED);
     }
 
@@ -90,5 +103,71 @@ public class ClientHandler implements Runnable {
         }
         
         out.println(Protocol.REGISTER_FAILED);
+    }
+
+    private void handleRoomCommands(String command) {
+        String[] parts = command.split(Protocol.DELIMITER, 3);
+        
+        switch (parts[0]) {
+            case Protocol.CREATE_ROOM:
+                if (parts.length == 2) {
+                    boolean created = roomManager.createRoom(parts[1]);
+                    out.println(created ? Protocol.ROOM_CREATED : "ROOM_EXISTS");
+                }
+                break;
+                
+            case Protocol.JOIN_ROOM:
+                if (parts.length == 2) {
+                    boolean joined = joinRoom(parts[1]); // Use our helper method
+                    out.println(joined ? Protocol.ROOM_JOINED : "NO_SUCH_ROOM");
+                }
+                break;
+                
+            case Protocol.SEND_MSG:
+                if (parts.length == 3 && currentUser != null) {
+                    // Verify user is in the target room
+                    if (parts[1].equals(currentRoom)) {
+                        String formattedMsg = String.format(Protocol.MSG_FORMAT, 
+                            currentRoom, currentUser, parts[2]);
+                        roomManager.broadcastMessage(currentRoom, formattedMsg);
+                    } else {
+                        out.println("ERROR: Not in room " + parts[1]);
+                    }
+                }
+                break;
+            case Protocol.WHEREAMI:
+                String room = currentRoom != null ? currentRoom : "NOT_IN_ROOM";
+                System.out.println("[DEBUG] WHEREAMI response: " + room);
+                out.println(Protocol.CURRENT_ROOM + " " + room);
+                break;
+        }
+    }
+    
+    public void sendMessage(String message) {
+        out.println(message);
+    }
+
+    private boolean joinRoom(String roomName) {
+        // Leave previous room first
+        if (currentRoom != null) {
+            roomManager.leaveRoom(currentRoom, this);
+            currentRoom = null; // Clear current room
+        }
+        
+        if (roomManager.joinRoom(roomName, this)) {
+            currentRoom = roomName;
+            return true;
+        }
+        return false;
+    }
+
+    private void handleLogout() {
+        if (currentRoom != null) {
+            roomManager.leaveRoom(currentRoom, this);
+        }
+        currentUser = null;
+        currentRoom = null;
+        out.println(Protocol.LOGOUT_SUCCESS);
+        System.out.println("[SERVER] User logged out");
     }
 }
