@@ -76,13 +76,12 @@ public class ClientHandler implements Runnable {
 
     private void handleRegister(String registerCommand) {
         try {
-            String[] parts = registerCommand.split(" ", 3); // Split into max 3 parts
+            String[] parts = registerCommand.split(Protocol.DELIMITER, 3);
             
             if (parts.length == 3) {
                 boolean isRegistered = UserAuthenticator.register(parts[1], parts[2]);
-                String response = isRegistered ? "REGISTER_SUCCESS" : "REGISTER_FAILED";
+                String response = isRegistered ? Protocol.REGISTER_SUCCESS : Protocol.REGISTER_FAILED;
                 
-                System.out.println("[SERVER] Sending: " + response);
                 out.println(response);
                 return;
             }
@@ -90,7 +89,6 @@ public class ClientHandler implements Runnable {
             System.err.println("[SERVER] Register error: " + e.getMessage());
         }
         
-        System.out.println("[SERVER] Invalid register format");
-        out.println("REGISTER_FAILED");
+        out.println(Protocol.REGISTER_FAILED);
     }
 }

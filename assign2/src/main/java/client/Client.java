@@ -20,11 +20,17 @@ public class Client {
                     while ((response = in.readLine()) != null) {
                         System.out.println("[CLIENT] Raw response: " + response);
                         
-                        if (response.startsWith(Protocol.AUTH_SUCCESS)) {
+                        if (response.equals(Protocol.AUTH_SUCCESS)) {
                             System.out.println("SUCCESS: Authenticated");
                         } 
-                        else if (response.startsWith(Protocol.AUTH_FAILED)) {
+                        else if (response.equals(Protocol.AUTH_FAILED)) {
                             System.out.println("ERROR: Authentication failed");
+                        }
+                        else if (response.equals(Protocol.REGISTER_SUCCESS)) {
+                            System.out.println("SUCCESS: Registered");
+                        }
+                        else if (response.equals(Protocol.REGISTER_FAILED)) {
+                            System.out.println("ERROR: Registration failed");
                         }
                         else {
                             System.out.println("SERVER: " + response);
