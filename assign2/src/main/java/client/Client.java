@@ -84,9 +84,12 @@ public class Client {
                     continue;
                 }
                 if (input.startsWith("MSG ")) {
-                    String[] parts = input.split(" ", 3);
+                    // Split into 3 parts: MSG, room, and the rest is message
+                    String[] parts = input.split(" ", 3); // Split into max 3 parts
                     if (parts.length == 3) {
                         out.println(Protocol.SEND_MSG + " " + parts[1] + " " + parts[2]);
+                    } else {
+                        System.out.println("Usage: MSG <room> <message>");
                     }
                     continue;
                 }

@@ -1,17 +1,87 @@
 package server;
 
+import java.io.BufferedReader;
+import java.io.File;
+import java.io.FileReader;
+import java.io.IOException;
+import java.io.PrintWriter;
 import java.util.*;
 import java.util.concurrent.locks.ReentrantLock;
 
 public class RoomManager {
-    private final Map<String, Set<ClientHandler>> rooms = new HashMap<>();
+    private final Map<String, ChatRoom> rooms = new HashMap<>();
     private final ReentrantLock lock = new ReentrantLock();
+    private static final String PERSISTENCE_DIR = "room_data";
+
+    public RoomManager() {
+        loadRooms(); // Load existing rooms on startup
+    }
+
+    public void saveRooms() {
+        lock.lock();
+        try {
+            File dir = new File(PERSISTENCE_DIR);
+            if (!dir.exists()) dir.mkdir();
+
+            // Save each room's message history
+            for (Map.Entry<String, ChatRoom> entry : rooms.entrySet()) {
+                String roomName = entry.getKey();
+                List<String> history = entry.getValue().getMessageHistory();
+                
+                try (PrintWriter writer = new PrintWriter(PERSISTENCE_DIR + "/" + sanitize(roomName) + ".room")) {
+                    for (String message : history) {
+                        writer.println(message);
+                    }
+                }
+            }
+        } catch (IOException e) {
+            System.err.println("Failed to save rooms: " + e.getMessage());
+        } finally {
+            lock.unlock();
+        }
+    }
+
+    private void loadRooms() {
+        lock.lock();
+        try {
+            File dir = new File(PERSISTENCE_DIR);
+            if (!dir.exists()) return;
+
+            for (File file : dir.listFiles()) {
+                if (file.getName().endsWith(".room")) {
+                    String roomName = desanitize(file.getName().replace(".room", ""));
+                    ChatRoom room = new ChatRoom();
+                    
+                    try (BufferedReader reader = new BufferedReader(new FileReader(file))) {
+                        String line;
+                        while ((line = reader.readLine()) != null) {
+                            room.addMessage(line);
+                        }
+                    }
+                    
+                    rooms.put(roomName, room);
+                }
+            }
+        } catch (IOException e) {
+            System.err.println("Failed to load rooms: " + e.getMessage());
+        } finally {
+            lock.unlock();
+        }
+    }
+
+    private String sanitize(String roomName) {
+        return Base64.getEncoder().encodeToString(roomName.getBytes());
+    }
+
+    private String desanitize(String encoded) {
+        return new String(Base64.getDecoder().decode(encoded));
+    }
 
     public boolean createRoom(String roomName) {
         lock.lock();
         try {
             if (rooms.containsKey(roomName)) return false;
-            rooms.put(roomName, new HashSet<>());
+            rooms.put(roomName, new ChatRoom());
             return true;
         } finally {
             lock.unlock();
@@ -21,8 +91,17 @@ public class RoomManager {
     public boolean joinRoom(String roomName, ClientHandler client) {
         lock.lock();
         try {
-            if (!rooms.containsKey(roomName)) return false;
-            return rooms.get(roomName).add(client);
+            ChatRoom room = rooms.get(roomName);
+            if (room == null) return false;
+            
+            boolean joined = room.addClient(client);
+            if (joined) {
+                // Send message history to the new client
+                for (String message : room.getMessageHistory()) {
+                    client.sendMessage(message);
+                }
+            }
+            return joined;
         } finally {
             lock.unlock();
         }
@@ -31,9 +110,10 @@ public class RoomManager {
     public void broadcastMessage(String roomName, String message) {
         lock.lock();
         try {
-            if (rooms.containsKey(roomName)) {
-                rooms.get(roomName).forEach(client -> 
-                    client.sendMessage(message));
+            ChatRoom room = rooms.get(roomName);
+            if (room != null) {
+                room.addMessage(message);  // Store message
+                room.broadcast(message);    // Broadcast to clients
             }
         } finally {
             lock.unlock();
@@ -43,8 +123,8 @@ public class RoomManager {
     public boolean leaveRoom(String roomName, ClientHandler client) {
         lock.lock();
         try {
-            if (!rooms.containsKey(roomName)) return false;
-            return rooms.get(roomName).remove(client);
+            ChatRoom room = rooms.get(roomName);
+            return room != null && room.removeClient(client);
         } finally {
             lock.unlock();
         }
@@ -53,8 +133,8 @@ public class RoomManager {
     public String getUserRoom(ClientHandler client) {
         lock.lock();
         try {
-            for (Map.Entry<String, Set<ClientHandler>> entry : rooms.entrySet()) {
-                if (entry.getValue().contains(client)) {
+            for (Map.Entry<String, ChatRoom> entry : rooms.entrySet()) {
+                if (entry.getValue().hasClient(client)) {
                     return entry.getKey();
                 }
             }

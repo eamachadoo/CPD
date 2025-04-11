@@ -31,5 +31,5 @@ public class Protocol {
     
     // Formatting
     public static final String DELIMITER = " ";
-    public static final String MSG_FORMAT = "[%s] %s: %s";
+    public static final String MSG_FORMAT = "[%s][%s] %s: %s"; // [room][timestamp] user: message
 }

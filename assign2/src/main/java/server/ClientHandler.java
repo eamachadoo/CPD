@@ -125,13 +125,12 @@ public class ClientHandler implements Runnable {
                 
             case Protocol.SEND_MSG:
                 if (parts.length == 3 && currentUser != null) {
-                    // Verify user is in the target room
                     if (parts[1].equals(currentRoom)) {
+                        String timestamp = java.time.LocalTime.now()
+                            .format(java.time.format.DateTimeFormatter.ofPattern("HH:mm"));
                         String formattedMsg = String.format(Protocol.MSG_FORMAT, 
-                            currentRoom, currentUser, parts[2]);
+                            currentRoom, timestamp, currentUser, parts[2]);
                         roomManager.broadcastMessage(currentRoom, formattedMsg);
-                    } else {
-                        out.println("ERROR: Not in room " + parts[1]);
                     }
                 }
                 break;
