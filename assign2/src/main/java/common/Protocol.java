@@ -21,6 +21,7 @@ public class Protocol {
     public static final String SEND_MSG = "SEND_MSG";
     public static final String WHEREAMI = "WHEREAMI";
     public static final String CURRENT_ROOM = "CURRENT_ROOM";
+    public static final String DELETE_ROOM = "DELETE_ROOM";
     
     // Room responses
     public static final String ROOM_CREATED = "ROOM_CREATED";
@@ -28,6 +29,9 @@ public class Protocol {
     public static final String ROOM_LEFT = "ROOM_LEFT";
     public static final String NEW_MESSAGE = "NEW_MESSAGE";
     public static final String ERROR_NOT_IN_ROOM = "ERROR_NOT_IN_ROOM";
+    public static final String ROOM_LIST = "ROOM_LIST";
+    public static final String ROOM_DELETED = "ROOM_DELETED";
+    public static final String ERROR_NOT_OWNER = "ERROR_NOT_OWNER";
     
     // Formatting
     public static final String DELIMITER = " ";

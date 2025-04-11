@@ -7,6 +7,25 @@ public class ChatRoom {
     private final Set<ClientHandler> clients = new HashSet<>();
     private final List<String> messageHistory = new ArrayList<>();
     private final ReentrantLock lock = new ReentrantLock();
+    private String owner; // Track room creator
+
+    public void setOwner(String username) {
+        lock.lock();
+        try {
+            owner = username;
+        } finally {
+            lock.unlock();
+        }
+    }
+
+    public String getOwner() {
+        lock.lock();
+        try {
+            return owner;
+        } finally {
+            lock.unlock();
+        }
+    }
 
     public boolean addClient(ClientHandler client) {
         lock.lock();
@@ -59,6 +78,15 @@ public class ChatRoom {
         lock.lock();
         try {
             return clients.contains(client);
+        } finally {
+            lock.unlock();
+        }
+    }
+
+    public Set<ClientHandler> getClients() {
+        lock.lock();
+        try {
+            return new HashSet<>(clients); // Return a copy for thread safety
         } finally {
             lock.unlock();
         }

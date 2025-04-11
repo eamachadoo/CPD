@@ -3,6 +3,7 @@ package server;
 import java.io.*;
 import java.net.Socket;
 import java.util.Arrays;
+import java.util.List;
 
 import common.Protocol; 
 
@@ -59,7 +60,9 @@ public class ClientHandler implements Runnable {
         if (command.startsWith(Protocol.CREATE_ROOM) || 
             command.startsWith(Protocol.JOIN_ROOM) ||
             command.startsWith(Protocol.SEND_MSG) ||
-            command.startsWith(Protocol.WHEREAMI)) {
+            command.startsWith(Protocol.WHEREAMI) ||
+            command.startsWith(Protocol.LIST_ROOMS) ||
+            command.startsWith(Protocol.DELETE_ROOM)) { // Add this line
             handleRoomCommands(command);
         }
         if (command.equals(Protocol.LOGOUT)) {
@@ -111,11 +114,10 @@ public class ClientHandler implements Runnable {
         switch (parts[0]) {
             case Protocol.CREATE_ROOM:
                 if (parts.length == 2) {
-                    boolean created = roomManager.createRoom(parts[1]);
+                    boolean created = roomManager.createRoom(parts[1], currentUser);
                     out.println(created ? Protocol.ROOM_CREATED : "ROOM_EXISTS");
                 }
                 break;
-                
             case Protocol.JOIN_ROOM:
                 if (parts.length == 2) {
                     boolean joined = joinRoom(parts[1]); // Use our helper method
@@ -138,6 +140,20 @@ public class ClientHandler implements Runnable {
                 String room = currentRoom != null ? currentRoom : "NOT_IN_ROOM";
                 System.out.println("[DEBUG] WHEREAMI response: " + room);
                 out.println(Protocol.CURRENT_ROOM + " " + room);
+                break;
+            case Protocol.LIST_ROOMS:
+                List<String> roomList = roomManager.getRoomNames();
+                out.println(Protocol.ROOM_LIST + " " + String.join(",", roomList));
+                break;
+            case Protocol.DELETE_ROOM:
+                if (parts.length == 2) {
+                    boolean deleted = roomManager.deleteRoom(parts[1], currentUser);
+                    if (deleted) {
+                        out.println(Protocol.ROOM_DELETED);
+                    } else {
+                        out.println(Protocol.ERROR_NOT_OWNER);
+                    }
+                }
                 break;
         }
     }
@@ -168,5 +184,9 @@ public class ClientHandler implements Runnable {
         currentRoom = null;
         out.println(Protocol.LOGOUT_SUCCESS);
         System.out.println("[SERVER] User logged out");
+    }
+
+    public void setCurrentRoom(String room) {
+        this.currentRoom = room;
     }
 }

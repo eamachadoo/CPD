@@ -143,4 +143,60 @@ public class RoomManager {
             lock.unlock();
         }
     }
+
+    public List<String> getRoomNames() {
+        lock.lock();
+        try {
+            return new ArrayList<>(rooms.keySet());
+        } finally {
+            lock.unlock();
+        }
+    }
+
+    public boolean deleteRoom(String roomName, String requester) {
+        lock.lock();
+        try {
+            ChatRoom room = rooms.get(roomName);
+            if (room == null) return false;
+            
+            // Authorization check
+            if (!room.getOwner().equals(requester)) {
+                return false;
+            }
+            
+            // Remove all clients
+            Set<ClientHandler> clients = new HashSet<>(room.getClients());
+            for (ClientHandler client : clients) {
+                client.sendMessage("Room " + roomName + " is being deleted");
+                leaveRoom(roomName, client);
+                client.setCurrentRoom(null);
+            }
+            
+            // Remove from persistence
+            deleteRoomFile(roomName);
+            rooms.remove(roomName);
+            return true;
+        } finally {
+            lock.unlock();
+        }
+    }
+
+    private void deleteRoomFile(String roomName) {
+        File file = new File(PERSISTENCE_DIR + "/" + sanitize(roomName) + ".room");
+        if (file.exists()) file.delete();
+    }
+    
+    // Modify createRoom to set owner
+    public boolean createRoom(String roomName, String owner) {
+        lock.lock();
+        try {
+            if (rooms.containsKey(roomName)) return false;
+            ChatRoom newRoom = new ChatRoom();
+            newRoom.setOwner(owner);
+            rooms.put(roomName, newRoom);
+            return true;
+        } finally {
+            lock.unlock();
+        }
+    }
 }

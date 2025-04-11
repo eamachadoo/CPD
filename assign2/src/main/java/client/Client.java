@@ -39,6 +39,10 @@ public class Client {
                         else if (response.equals(Protocol.LOGOUT_SUCCESS)) {
                             System.out.println("SUCCESS: Logged out");
                         }
+                        else if (response.startsWith(Protocol.ROOM_LIST)) {
+                            String rooms = response.substring(Protocol.ROOM_LIST.length()).trim();
+                            System.out.println("Available rooms: " + rooms.replace(",", ", "));
+                        }
                         else {
                             System.out.println("SERVER: " + response);
                         }
@@ -99,6 +103,15 @@ public class Client {
                 }
                 if (input.equalsIgnoreCase("LOGOUT")) {
                     out.println(Protocol.LOGOUT);
+                    continue;
+                }
+                if (input.equalsIgnoreCase("LIST")) {
+                    out.println(Protocol.LIST_ROOMS);
+                    continue;
+                }
+                if (input.startsWith("DELETE ")) {
+                    String roomName = input.substring(7);
+                    out.println(Protocol.DELETE_ROOM + " " + roomName);
                     continue;
                 }
                 
