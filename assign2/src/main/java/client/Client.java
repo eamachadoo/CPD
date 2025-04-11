@@ -3,15 +3,21 @@ package client;
 import java.io.*;
 import java.net.Socket;
 import java.util.Scanner;
+import javax.net.ssl.SSLSocket;
+import javax.net.ssl.SSLSocketFactory;
 
 import common.Protocol;
 
 public class Client {
     public static void main(String[] args) {
-        try (Socket socket = new Socket("localhost", 8080);
-             PrintWriter out = new PrintWriter(socket.getOutputStream(), true);
-             BufferedReader in = new BufferedReader(new InputStreamReader(socket.getInputStream()));
-             Scanner scanner = new Scanner(System.in)) {
+        System.setProperty("javax.net.ssl.trustStore", "../../../server.jks");
+        System.setProperty("javax.net.ssl.trustStorePassword", "password");
+        
+        try (SSLSocket socket = (SSLSocket) 
+            SSLSocketFactory.getDefault().createSocket("localhost", 8080);
+            PrintWriter out = new PrintWriter(socket.getOutputStream(), true);
+            BufferedReader in = new BufferedReader(new InputStreamReader(socket.getInputStream()));
+            Scanner scanner = new Scanner(System.in)) {
 
             // Start a thread to listen for server messages
             new Thread(() -> {
