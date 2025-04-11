@@ -62,7 +62,8 @@ public class ClientHandler implements Runnable {
             command.startsWith(Protocol.SEND_MSG) ||
             command.startsWith(Protocol.WHEREAMI) ||
             command.startsWith(Protocol.LIST_ROOMS) ||
-            command.startsWith(Protocol.DELETE_ROOM)) { // Add this line
+            command.startsWith(Protocol.DELETE_ROOM) ||
+            command.startsWith(Protocol.LEAVE_ROOM)) { // Add this line
             handleRoomCommands(command);
         }
         if (command.equals(Protocol.LOGOUT)) {
@@ -153,6 +154,19 @@ public class ClientHandler implements Runnable {
                     } else {
                         out.println(Protocol.ERROR_NOT_OWNER);
                     }
+                }
+                break;
+            case Protocol.LEAVE_ROOM:
+                if (currentRoom != null) {
+                    boolean left = roomManager.leaveRoom(currentRoom, this);
+                    if (left) {
+                        out.println(Protocol.ROOM_LEFT);
+                        currentRoom = null;
+                    } else {
+                        out.println(Protocol.ERROR_NOT_IN_ROOM);
+                    }
+                } else {
+                    out.println(Protocol.ERROR_NOT_IN_ROOM);
                 }
                 break;
         }

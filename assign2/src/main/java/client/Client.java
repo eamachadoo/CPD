@@ -43,6 +43,9 @@ public class Client {
                             String rooms = response.substring(Protocol.ROOM_LIST.length()).trim();
                             System.out.println("Available rooms: " + rooms.replace(",", ", "));
                         }
+                        else if (response.equals(Protocol.ROOM_LEFT)) {
+                            System.out.println("SUCCESS: Left the room");
+                        }
                         else {
                             System.out.println("SERVER: " + response);
                         }
@@ -112,6 +115,10 @@ public class Client {
                 if (input.startsWith("DELETE ")) {
                     String roomName = input.substring(7);
                     out.println(Protocol.DELETE_ROOM + " " + roomName);
+                    continue;
+                }
+                if (input.equalsIgnoreCase("LEAVE")) {
+                    out.println(Protocol.LEAVE_ROOM);
                     continue;
                 }
                 
