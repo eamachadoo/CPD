@@ -1,1 +1,6 @@
 .qodo
+# Compiled class files
+*.class
+
+# Room persistence data
+room_data/
