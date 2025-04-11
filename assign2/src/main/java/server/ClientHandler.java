@@ -2,7 +2,6 @@ package server;
 
 import java.io.*;
 import java.net.Socket;
-import java.util.Arrays;
 import java.util.List;
 
 import common.Protocol; 
@@ -134,6 +133,9 @@ public class ClientHandler implements Runnable {
                         String formattedMsg = String.format(Protocol.MSG_FORMAT, 
                             currentRoom, timestamp, currentUser, parts[2]);
                         roomManager.broadcastMessage(currentRoom, formattedMsg);
+                    }
+                    else {
+                        out.println("ERROR: You are not in room " + parts[1]);
                     }
                 }
                 break;

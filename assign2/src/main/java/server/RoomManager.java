@@ -21,7 +21,7 @@ public class RoomManager {
         lock.lock();
         try {
             File dir = new File(PERSISTENCE_DIR);
-            if (!dir.exists()) dir.mkdir();
+            if (!dir.exists()) dir.mkdirs();
 
             // Save each room's message history
             for (Map.Entry<String, ChatRoom> entry : rooms.entrySet()) {
@@ -75,17 +75,6 @@ public class RoomManager {
 
     private String desanitize(String encoded) {
         return new String(Base64.getDecoder().decode(encoded));
-    }
-
-    public boolean createRoom(String roomName) {
-        lock.lock();
-        try {
-            if (rooms.containsKey(roomName)) return false;
-            rooms.put(roomName, new ChatRoom());
-            return true;
-        } finally {
-            lock.unlock();
-        }
     }
 
     public boolean joinRoom(String roomName, ClientHandler client) {

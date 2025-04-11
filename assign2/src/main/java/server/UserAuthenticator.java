@@ -21,7 +21,7 @@ public class UserAuthenticator {
         lock.lock();
         try {
             File dir = new File(PERSISTENCE_DIR);
-            if (!dir.exists()) dir.mkdir();
+            if (!dir.exists()) dir.mkdirs();
 
             File file = new File(PERSISTENCE_DIR, PERSISTENCE_FILE);
             if (file.exists()) {
