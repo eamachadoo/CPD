@@ -36,4 +36,9 @@ public class Protocol {
     // Formatting
     public static final String DELIMITER = " ";
     public static final String MSG_FORMAT = "[%s][%s] %s: %s"; // [room][timestamp] user: message
+
+    // AI 
+    public static final String CREATE_AI_ROOM = "CREATE_AI_ROOM";
+    public static final String BOT_MESSAGE = "BOT_MSG";
+    public static final String AI_ERROR = "AI_ERROR";
 }

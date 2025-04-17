@@ -22,9 +22,7 @@ public class Client {
             new Thread(() -> {
                 try {
                     String response;
-                    while ((response = in.readLine()) != null) {
-                        System.out.println("[CLIENT] Raw response: " + response);
-                        
+                    while ((response = in.readLine()) != null) {                        
                         if (response.equals(Protocol.AUTH_SUCCESS)) {
                             System.out.println("SUCCESS: Authenticated");
                         } 
@@ -51,8 +49,18 @@ public class Client {
                         else if (response.equals(Protocol.ROOM_LEFT)) {
                             System.out.println("SUCCESS: Left the room");
                         }
+                        else if (response.contains("[Bot]")) {
+                            System.out.println("\u001B[36m" + response + "\u001B[0m"); // Cyan
+                        } 
+                        else if (response.startsWith("[")) {  // Regular chat messages
+                            System.out.println(response); 
+                        } 
+                        else if (response.startsWith(Protocol.AI_ERROR)) {
+                            System.out.println("\u001B[31mAI Error: " + 
+                                response.substring(Protocol.AI_ERROR.length()) + "\u001B[0m");
+                        }
                         else {
-                            System.out.println("SERVER: " + response);
+                            System.out.println("SERVER: " + response);  // Other system messages
                         }
                     }
                 } catch (IOException e) {
@@ -65,16 +73,12 @@ public class Client {
             while (true) {
                 String input = scanner.nextLine();
                 
-                // Add debug output
-                System.out.println("[CLIENT DEBUG] Sending: " + input);
-                
                 // Replace the auth handling block with:
                 if (input.startsWith("AUTH ")) {
                     String[] parts = input.split(" ", 3); // Split into max 3 parts
                     if (parts.length == 3) {
                         // Send as space-separated (no pipe delimiter)
                         out.println(input); // Send "AUTH alice password123" as-is
-                        System.out.println("[CLIENT] Sent auth command: " + input);
                         continue;
                     }
                 }
@@ -83,7 +87,6 @@ public class Client {
                     if (parts.length == 3) {
                         // Send as space-separated (no pipe delimiter)
                         out.println(input); // Send "REGISTER alice password123" as-is
-                        System.out.println("[CLIENT] Sent register command: " + input);
                         continue;
                     }
                 }

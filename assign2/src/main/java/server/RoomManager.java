@@ -82,15 +82,7 @@ public class RoomManager {
         try {
             ChatRoom room = rooms.get(roomName);
             if (room == null) return false;
-            
-            boolean joined = room.addClient(client);
-            if (joined) {
-                // Send message history to the new client
-                for (String message : room.getMessageHistory()) {
-                    client.sendMessage(message);
-                }
-            }
-            return joined;
+            return room.addClient(client); // Just add client, don't send history
         } finally {
             lock.unlock();
         }
@@ -184,6 +176,38 @@ public class RoomManager {
             newRoom.setOwner(owner);
             rooms.put(roomName, newRoom);
             return true;
+        } finally {
+            lock.unlock();
+        }
+    }
+
+    public boolean createAIRoom(String roomName, String owner, String prompt) {
+        lock.lock();
+        try {
+            if (rooms.containsKey(roomName)) return false;
+            ChatRoom newRoom = new ChatRoom();
+            newRoom.setOwner(owner);
+            newRoom.configureAsAIRoom(prompt);  // Add this line
+            rooms.put(roomName, newRoom);
+            return true;
+        } finally {
+            lock.unlock();
+        }
+    }
+
+    public ChatRoom getRoom(String roomName) {
+        lock.lock();
+        try {
+            return rooms.get(roomName);
+        } finally {
+            lock.unlock();
+        }
+    }
+
+    public boolean roomExists(String roomName) {
+        lock.lock();
+        try {
+            return rooms.containsKey(roomName);
         } finally {
             lock.unlock();
         }

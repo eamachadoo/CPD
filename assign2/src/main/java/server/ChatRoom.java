@@ -91,4 +91,20 @@ public class ChatRoom {
             lock.unlock();
         }
     }
+
+    private boolean isAIRoom = false;
+    private String aiPrompt = "";
+
+    public void configureAsAIRoom(String prompt) {
+        this.isAIRoom = true;
+        this.aiPrompt = prompt;
+    }
+
+    public boolean isAIRoom() {
+        return isAIRoom;
+    }
+
+    public String getAIPrompt() {
+        return aiPrompt;
+    }
 }
