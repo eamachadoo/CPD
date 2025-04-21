@@ -36,7 +36,15 @@ public class ClientHandler implements Runnable {
         } catch (IOException e) {
             System.err.println("Client disconnected");
         } finally {
-            System.out.println("[SERVER] Client handler terminated"); // Debug
+            try {
+                if (currentRoom != null) {
+                    leaveAndNotify(currentRoom);
+                    currentRoom = null;
+                }
+            } catch (Exception e) {
+                System.err.println("Error during cleanup: " + e.getMessage());
+            }
+            System.out.println("[SERVER] Client handler terminated");
         }
     }
 
@@ -125,16 +133,26 @@ public class ClientHandler implements Runnable {
                 break;
             case Protocol.JOIN_ROOM:
                 if (parts.length == 2) {
-                    boolean joined = joinRoom(parts[1]); // Join room first
+                    boolean joined = joinRoom(parts[1]);
                     if (joined) {
-                        // 1. Send ROOM_JOINED confirmation
                         out.println(Protocol.ROOM_JOINED);
-                        
-                        // 2. Send message history AFTER confirmation
                         ChatRoom room = roomManager.getRoom(currentRoom);
                         if (room != null) {
+                            // Add join message to history
+                            String joinMsg = String.format(Protocol.MSG_FORMAT,
+                                currentRoom, getCurrentTimestamp(), "System", currentUser + " joined the room");
+                            room.addMessage(joinMsg);
+            
+                            // Broadcast to all clients except the current one
+                            for (ClientHandler client : room.getClients()) {
+                                if (client != this) {
+                                    client.sendMessage(joinMsg);
+                                }
+                            }
+            
+                            // Send full history (including the new join message) to the current client
                             for (String message : room.getMessageHistory()) {
-                                out.println(message); // Send each historical message
+                                out.println(message);
                             }
                         }
                     } else {
@@ -183,13 +201,10 @@ public class ClientHandler implements Runnable {
                 break;
             case Protocol.LEAVE_ROOM:
                 if (currentRoom != null) {
-                    boolean left = roomManager.leaveRoom(currentRoom, this);
-                    if (left) {
-                        out.println(Protocol.ROOM_LEFT);
-                        currentRoom = null;
-                    } else {
-                        out.println(Protocol.ERROR_NOT_IN_ROOM);
-                    }
+                    String roomName = currentRoom;
+                    leaveAndNotify(roomName);
+                    currentRoom = null;
+                    out.println(Protocol.ROOM_LEFT);
                 } else {
                     out.println(Protocol.ERROR_NOT_IN_ROOM);
                 }
@@ -266,7 +281,7 @@ public class ClientHandler implements Runnable {
                 
                 String botMessage = String.format(Protocol.MSG_FORMAT,
                     currentRoom,
-                    java.time.LocalTime.now().format(
+                    java.time.LocalDateTime.now().format(
                         java.time.format.DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm")),
                     "Bot",
                     aiResponse
@@ -279,5 +294,21 @@ public class ClientHandler implements Runnable {
                 roomManager.broadcastMessage(currentRoom, errorMsg);
             }
         });
+    }
+
+    private String getCurrentTimestamp() {
+        return java.time.LocalDateTime.now()
+            .format(java.time.format.DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm"));
+    }
+    
+    private void leaveAndNotify(String roomName) {
+        ChatRoom room = roomManager.getRoom(roomName);
+        boolean left = roomManager.leaveRoom(roomName, this);
+        if (left && room != null) {
+            String leaveMsg = String.format(Protocol.MSG_FORMAT, 
+                roomName, getCurrentTimestamp(), "System", currentUser + " left the room");
+            room.addMessage(leaveMsg);
+            room.broadcast(leaveMsg);
+        }
     }
 }

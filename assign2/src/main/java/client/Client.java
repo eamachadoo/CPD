@@ -9,7 +9,7 @@ import common.Protocol;
 
 public class Client {
     public static void main(String[] args) {
-        System.setProperty("javax.net.ssl.trustStore", "../../../client_truststore.jks");
+        System.setProperty("javax.net.ssl.trustStore", "client_truststore.jks");
         System.setProperty("javax.net.ssl.trustStorePassword", "password");
         
         try (SSLSocket socket = (SSLSocket) 

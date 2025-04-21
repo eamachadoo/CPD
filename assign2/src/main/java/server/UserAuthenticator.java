@@ -9,7 +9,7 @@ import java.util.concurrent.locks.ReentrantLock;
 public class UserAuthenticator {
     private static final Properties userDatabase = new Properties();
     private static final ReentrantLock lock = new ReentrantLock();
-    private static final String PERSISTENCE_DIR = "../../../user_data";
+    private static final String PERSISTENCE_DIR = "user_data";
     private static final String PERSISTENCE_FILE = "users.properties";
 
     static {

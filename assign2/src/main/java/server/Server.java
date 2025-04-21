@@ -10,7 +10,7 @@ public class Server {
         try {
             // 1. Load keystore
             KeyStore ks = KeyStore.getInstance("JKS");
-            ks.load(new FileInputStream("../../../server.jks"), "password".toCharArray());
+            ks.load(new FileInputStream("server.jks"), "password".toCharArray());
 
             // 2. Initialize KeyManagerFactory
             KeyManagerFactory kmf = KeyManagerFactory.getInstance("SunX509");

@@ -11,7 +11,7 @@ import java.util.concurrent.locks.ReentrantLock;
 public class RoomManager {
     private final Map<String, ChatRoom> rooms = new HashMap<>();
     private final ReentrantLock lock = new ReentrantLock();
-    private static final String PERSISTENCE_DIR = "../../../room_data";
+    private static final String PERSISTENCE_DIR = "room_data";
 
     public RoomManager() {
         loadRooms(); // Load existing rooms on startup

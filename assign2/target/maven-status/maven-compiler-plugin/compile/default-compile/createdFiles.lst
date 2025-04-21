@@ -1,0 +1,9 @@
+client/Client.class
+ai/OllamaIntegration.class
+server/ClientHandler.class
+server/UserAuthenticator.class
+server/Server.class
+common/Protocol.class
+server/RoomManager.class
+common/Message.class
+server/ChatRoom.class
