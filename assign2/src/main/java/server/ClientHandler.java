@@ -145,8 +145,8 @@ public class ClientHandler implements Runnable {
             case Protocol.SEND_MSG:
                 if (parts.length == 3 && currentUser != null) {
                     if (parts[1].equals(currentRoom)) {
-                        String timestamp = java.time.LocalTime.now()
-                            .format(java.time.format.DateTimeFormatter.ofPattern("HH:mm"));
+                        String timestamp = java.time.LocalDateTime.now()
+                            .format(java.time.format.DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm"));
                         String formattedMsg = String.format(Protocol.MSG_FORMAT,
                             currentRoom, timestamp, currentUser, parts[2]);
             
@@ -267,7 +267,7 @@ public class ClientHandler implements Runnable {
                 String botMessage = String.format(Protocol.MSG_FORMAT,
                     currentRoom,
                     java.time.LocalTime.now().format(
-                        java.time.format.DateTimeFormatter.ofPattern("HH:mm")),
+                        java.time.format.DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm")),
                     "Bot",
                     aiResponse
                 );
