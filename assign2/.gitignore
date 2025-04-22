@@ -7,6 +7,8 @@ room_data/
 user_data/
 
 #SSL
-*.jks
+**/*.jks
 *.cer
 
+# Build output
+target/
