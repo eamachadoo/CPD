@@ -18,6 +18,8 @@ public class Client {
             BufferedReader in = new BufferedReader(new InputStreamReader(socket.getInputStream()));
             Scanner scanner = new Scanner(System.in)) {
 
+            System.out.println("Connected to server. Type commands to interact.");
+
             // Start a thread to listen for server messages
             new Thread(() -> {
                 try {
