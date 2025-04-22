@@ -68,18 +68,19 @@ java -cp target/classes client.Client
 ## Usage
 
 ### Basic Commands
-| Command                   | Format                                  | Example                              |
-|---------------------------|-----------------------------------------|--------------------------------------|
-| **Register User**         | `REGISTER <username> <password>`       | `REGISTER alice mySecurePass123`     |
-| **Authenticate**          | `AUTH <username> <password>`           | `AUTH alice mySecurePass123`         |
-| **Create Room**           | `CREATE <room_name>`                   | `CREATE library`                     |
-| **Create AI Room**        | `CREATE_AI <room_name> "<prompt>"`     | `CREATE_AI doodle "Plan a meeting"`  |
-| **Join Room**             | `JOIN <room_name>`                     | `JOIN library`                       |
-| **Send Message**          | `MSG <room_name> <message>`            | `MSG library Hello everyone!`        |
-| **List Rooms**            | `LIST`                                 | `LIST`                               |
-| **Leave Room**            | `LEAVE`                                | `LEAVE`                              |
-| **Delete Room**           | `DELETE <room_name>`                   | `DELETE library`                     |
-| **Logout**                | `LOGOUT`                               | `LOGOUT`                             |
+| Command                   | Format                                 | Example                                 |
+|---------------------------|----------------------------------------|-----------------------------------------|
+| **Register User**         | `REGISTER <username> <password>`       | `REGISTER alice mySecurePass123`        |
+| **Authenticate**          | `AUTH <username> <password>`           | `AUTH alice mySecurePass123`            |
+| **Create Room**           | `CREATE <room_name>`                   | `CREATE library`                        |
+| **Create AI Room**        | `CREATE_AI_ROOM <room_name> "<prompt>"`| `CREATE_AI_ROOM doodle "Plan a meeting"`|
+| **Join Room**             | `JOIN <room_name>`                     | `JOIN library`                          |
+| **Send Message**          | `MSG <room_name> <message>`            | `MSG library Hello everyone!`           |
+| **List Rooms**            | `LIST`                                 | `LIST`                                  |
+| **Leave Room**            | `LEAVE`                                | `LEAVE`                                 |
+| **Delete Room**           | `DELETE <room_name>`                   | `DELETE library`                        |
+| **Logout**                | `LOGOUT`                               | `LOGOUT`                                |
+| **Where am I**            | `WHEREAMI`                             | `WHEREAMI`                              |
 
 ---
 
