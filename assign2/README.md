@@ -57,7 +57,8 @@ ollama pull llama2
 
 1. Server
 ```bash
-mvn clean package && java -cp target/classes server.Server
+mvn clean package
+java -jar target/chat-system-1.0-SNAPSHOT-jar-with-dependencies.jar
 ```
 2. Client
 ```bash
@@ -86,7 +87,8 @@ java -cp target/classes client.Client
 
 ### Step 1: Start the Server
 ```bash
-java -cp target/classes server.Server
+mvn clean package
+java -jar target/chat-system-1.0-SNAPSHOT-jar-with-dependencies.jar
 ```
 Output: 
 ```
