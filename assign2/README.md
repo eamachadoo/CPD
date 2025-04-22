@@ -68,19 +68,19 @@ java -cp target/classes client.Client
 ## Usage
 
 ### Basic Commands
-| Command                   | Format                                 | Example                                 |
-|---------------------------|----------------------------------------|-----------------------------------------|
-| **Register User**         | `REGISTER <username> <password>`       | `REGISTER alice mySecurePass123`        |
-| **Authenticate**          | `AUTH <username> <password>`           | `AUTH alice mySecurePass123`            |
-| **Create Room**           | `CREATE <room_name>`                   | `CREATE library`                        |
-| **Create AI Room**        | `CREATE_AI_ROOM <room_name> "<prompt>"`| `CREATE_AI_ROOM doodle "Plan a meeting"`|
-| **Join Room**             | `JOIN <room_name>`                     | `JOIN library`                          |
-| **Send Message**          | `MSG <room_name> <message>`            | `MSG library Hello everyone!`           |
-| **List Rooms**            | `LIST`                                 | `LIST`                                  |
-| **Leave Room**            | `LEAVE`                                | `LEAVE`                                 |
-| **Delete Room**           | `DELETE <room_name>`                   | `DELETE library`                        |
-| **Logout**                | `LOGOUT`                               | `LOGOUT`                                |
-| **Where am I**            | `WHEREAMI`                             | `WHEREAMI`                              |
+| Command                   | Format                                 | Example                                 | Output                                   |
+|---------------------------|----------------------------------------|-----------------------------------------|-----------------------------------------|
+| **Register User**         | `REGISTER <username> <password>`       | `REGISTER alice mySecurePass123`        | `SUCCESS: Registered`                   |
+| **Authenticate**          | `AUTH <username> <password>`           | `AUTH alice mySecurePass123`            | `SUCCESS: Authenticated`                |
+| **Create Room**           | `CREATE <room_name>`                   | `CREATE library`                        | `ROOM_CREATED`                          |
+| **Create AI Room**        | `CREATE_AI_ROOM <room_name> "<prompt>"`| `CREATE_AI_ROOM doodle "Plan a meeting"`| `ROOM_CREATED`                          |
+| **Join Room**             | `JOIN <room_name>`                     | `JOIN library`                          | `ROOM_JOINED`                           |
+| **Send Message**          | `MSG <room_name> <message>`            | `MSG library Hello everyone!`           | `[library][timestamp] alice: Hello everyone!` |
+| **List Rooms**            | `LIST`                                 | `LIST`                                  | `ROOM_LIST library, doodle`             |
+| **Leave Room**            | `LEAVE`                                | `LEAVE`                                 | `ROOM_LEFT`                             |
+| **Delete Room**           | `DELETE <room_name>`                   | `DELETE library`                        | `ROOM_DELETED`                          |
+| **Logout**                | `LOGOUT`                               | `LOGOUT`                                | `SUCCESS: Logged out`                   |
+| **Where am I**            | `WHEREAMI`                             | `WHEREAMI`                              | `CURRENT_ROOM library`                  |
 
 ---
 
