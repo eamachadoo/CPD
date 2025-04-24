@@ -55,12 +55,17 @@ ollama pull llama2
 
 ### 3. Build and Run
 
-1. Server
+1. Install Maven
+MacOS/Linux/wcl
+```bash
+brew install maven
+```
+2. Server
 ```bash
 mvn clean package
 java -jar target/chat-system-1.0-SNAPSHOT-jar-with-dependencies.jar
 ```
-2. Client
+3. Client
 ```bash
 java -cp target/classes client.Client
 ```
