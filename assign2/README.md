@@ -135,7 +135,7 @@ SUCCESS: Authenticated
 ```
 ### Step 4: Create and Join an AI Room
 ```
-CREATE_AI doodle "Summarize key points"
+CREATE_AI_ROOM doodle "Summarize key points"
 JOIN doodle
 ```
 Output:
