@@ -31,14 +31,29 @@ A secure, concurrent chat system with AI integration, built with Java SE 21. Sup
 ### 1. SSL/TLS Configuration
 Generate keystore/truststore files:
 ```bash
-# Generate server keystore
-keytool -genkey -alias server -keyalg RSA -keystore server.jks -storepass password
+# Generate server keystore (auto-fill dummy DN info)
+keytool -genkey \
+  -alias server \
+  -keyalg RSA \
+  -keystore server.jks \
+  -storepass password \
+  -dname "CN=localhost, OU=Unknown, O=Unknown, L=Unknown, ST=Unknown, C=Unknown" \
+  -noprompt
 
-# Export server certificate
-keytool -exportcert -alias server -keystore server.jks -file server.cer -storepass password
+# Export server certificate (no prompts needed)
+keytool -exportcert \
+  -alias server \
+  -keystore server.jks \
+  -file server.cer \
+  -storepass password
 
-# Create client truststore
-keytool -import -alias server -file server.cer -keystore client_truststore.jks -storepass password
+# Create client truststore (auto-accept certificate)
+keytool -import \
+  -alias server \
+  -file server.cer \
+  -keystore client_truststore.jks \
+  -storepass password \
+  -noprompt
 ``` 
 
 ### 2. Ollama Setup
