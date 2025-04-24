@@ -94,7 +94,8 @@ public class RoomManager {
             ChatRoom room = rooms.get(roomName);
             if (room != null) {
                 room.addMessage(message);  // Store message
-                room.broadcast(message);    // Broadcast to clients
+                room.broadcast(message);  // Broadcast to clients
+                saveRoomToFile(roomName); // Save the updated room immediately
             }
         } finally {
             lock.unlock();
@@ -167,28 +168,29 @@ public class RoomManager {
         if (file.exists()) file.delete();
     }
     
-    // Modify createRoom to set owner
-    public boolean createRoom(String roomName, String owner) {
+        public boolean createRoom(String roomName, String owner) {
         lock.lock();
         try {
             if (rooms.containsKey(roomName)) return false;
             ChatRoom newRoom = new ChatRoom();
             newRoom.setOwner(owner);
             rooms.put(roomName, newRoom);
+            saveRoomToFile(roomName); // Save the room immediately
             return true;
         } finally {
             lock.unlock();
         }
     }
-
+    
     public boolean createAIRoom(String roomName, String owner, String prompt) {
         lock.lock();
         try {
             if (rooms.containsKey(roomName)) return false;
             ChatRoom newRoom = new ChatRoom();
             newRoom.setOwner(owner);
-            newRoom.configureAsAIRoom(prompt);  // Add this line
+            newRoom.configureAsAIRoom(prompt);
             rooms.put(roomName, newRoom);
+            saveRoomToFile(roomName); // Save the room immediately
             return true;
         } finally {
             lock.unlock();
@@ -210,6 +212,19 @@ public class RoomManager {
             return rooms.containsKey(roomName);
         } finally {
             lock.unlock();
+        }
+    }
+
+    private void saveRoomToFile(String roomName) {
+        ChatRoom room = rooms.get(roomName);
+        if (room == null) return;
+    
+        try (PrintWriter writer = new PrintWriter(PERSISTENCE_DIR + "/" + sanitize(roomName) + ".room")) {
+            for (String message : room.getMessageHistory()) {
+                writer.println(message);
+            }
+        } catch (IOException e) {
+            System.err.println("Failed to save room " + roomName + ": " + e.getMessage());
         }
     }
 }
