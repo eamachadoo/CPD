@@ -196,7 +196,6 @@ ASSIGN2/
 │
 ├── .gitignore                                  # Git exclusion rules
 ├── client_truststore.jks                       # SSL truststore for clients
-├── gson-2.10.1.jar                             # GSON dependency (if not using Maven)
 ├── pom.xml                                     # Maven build configuration
 ├── README.md                                   # Project documentation
 ├── server.cer                                  # Server certificate (exported)
