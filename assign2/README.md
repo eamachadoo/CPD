@@ -174,33 +174,33 @@ SUCCESS: Logged out
 
 ```text
 ASSIGN2/
-├── doc/                       # Documentation files
-├── room_data/                 # Persisted room histories
+├── doc/                                        # Documentation files
+├── room_data/                                  # Persisted room histories
 ├── src/
 │   └── main/
-│       └── java/              # Source code root
-│           ├── ai/            # AI integration (Ollama)
-│           └── client/        # Client implementation
-├── common/                    # Shared protocol and message classes
-│   ├── Message.java           # Message serialization logic
-│   └── Protocol.java          # Protocol constants (AUTH, JOIN, etc.)
-├── server/                    # Server implementation
-│   ├── ChatRoom.java          # Room management and broadcast logic
-│   ├── ClientHandler.java     # Client connection handling
-│   ├── RoomManager.java       # Room creation/deletion
-│   ├── Server.java            # Main server entry point
-│   └── UserAuthenticator.java # User registration/authentication
-├── target/                    # Compiled classes (auto-generated)
-├── test/                      # Unit tests (if any)
-├── user_data/                 # Persisted user credentials
+│       └── java/                               # Source code root
+│           ├── ai/                             # AI integration (Ollama)
+│           ├── client/                         # Client implementation
+│           ├── common/                         # Shared protocol and message classes
+│           │   ├── Message.java                # Message serialization logic
+│           │   └── Protocol.java               # Protocol constants (AUTH, JOIN, etc.)
+│           ├── server/                         # Server implementation
+│           │   ├── ChatRoom.java               # Room management and broadcast logic
+│           │   ├── ClientHandler.java          # Client connection handling
+│           │   ├── RoomManager.java            # Room creation/deletion
+│           │   ├── Server.java                 # Main server entry point
+│           └   └── UserAuthenticator.java      # User registration/authentication
+├── target/                                     # Compiled classes (auto-generated)
+├── test/                                       # Unit tests (if any)
+├── user_data/                                  # Persisted user credentials
 │
-├── .gitignore                 # Git exclusion rules
-├── client_truststore.jks      # SSL truststore for clients
-├── gson-2.10.1.jar            # GSON dependency (if not using Maven)
-├── pom.xml                    # Maven build configuration
-├── README.md                  # Project documentation
-├── server.cer                 # Server certificate (exported)
-└── server.jks                 # SSL keystore for the server
+├── .gitignore                                  # Git exclusion rules
+├── client_truststore.jks                       # SSL truststore for clients
+├── gson-2.10.1.jar                             # GSON dependency (if not using Maven)
+├── pom.xml                                     # Maven build configuration
+├── README.md                                   # Project documentation
+├── server.cer                                  # Server certificate (exported)
+└── server.jks                                  # SSL keystore for the server
 ```
 
 ---
