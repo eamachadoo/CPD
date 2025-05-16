@@ -82,7 +82,23 @@ public class RoomManager {
         try {
             ChatRoom room = rooms.get(roomName);
             if (room == null) return false;
-            return room.addClient(client); // Just add client, don't send history
+            
+            // Leave current room if different
+            if (client.getCurrentRoom() != null && 
+                !client.getCurrentRoom().equals(roomName)) {
+                leaveRoom(client.getCurrentRoom(), client);
+            }
+            
+            // Update session
+            if (client.getCurrentToken() != null) {
+                UserAuthenticator.updateSessionRoom(
+                    client.getCurrentToken(), 
+                    roomName
+                );
+            }
+            
+            client.setCurrentRoom(roomName);
+            return room.addClient(client);
         } finally {
             lock.unlock();
         }
@@ -225,6 +241,22 @@ public class RoomManager {
             }
         } catch (IOException e) {
             System.err.println("Failed to save room " + roomName + ": " + e.getMessage());
+        }
+    }
+
+    public void handleDisconnection(ClientHandler client) {
+        lock.lock();
+        try {
+            // Don't remove from rooms immediately, keep reference
+            // Just mark as disconnected in the ChatRoom if needed
+            for (ChatRoom room : rooms.values()) {
+                if (room.hasClient(client)) {
+                    // Optional: mark client as disconnected but keep in room
+                    // This allows the same client to reconnect
+                }
+            }
+        } finally {
+            lock.unlock();
         }
     }
 }
