@@ -41,4 +41,10 @@ public class Protocol {
     public static final String CREATE_AI_ROOM = "CREATE_AI_ROOM";
     public static final String BOT_MESSAGE = "BOT_MSG";
     public static final String AI_ERROR = "AI_ERROR";
+
+    // Fault Tolerance
+    public static final String RECONNECT = "RECONNECT";
+    public static final String RECONNECT_SUCCESS = "RECONNECT_SUCCESS";
+    public static final String RECONNECT_FAILED = "RECONNECT_FAILED";
+    public static final String TOKEN_EXPIRED = "TOKEN_EXPIRED";
 }
