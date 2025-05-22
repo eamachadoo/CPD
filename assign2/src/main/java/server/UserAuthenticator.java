@@ -15,7 +15,8 @@ public class UserAuthenticator {
     private static final String PERSISTENCE_DIR = "user_data";
     private static final String PERSISTENCE_FILE = "users.properties";
     private static final Map<String, SessionData> activeSessions = new HashMap<>();
-    private static final long TOKEN_EXPIRATION_MS = 24 * 60 * 60 * 1000; // 1 minute
+    // Set token expiration to 24 hours (correct comment)
+    private static final long TOKEN_EXPIRATION_MS = 24 * 60 * 60 * 1000; // 24 hours
     private static final String SESSIONS_FILE = "user_data/sessions.properties";
 
     static {
@@ -27,12 +28,12 @@ public class UserAuthenticator {
         public final String username;
         public long expiryTime;
         public String currentRoom;
-        
+
         public SessionData(String username) {
             this.username = username;
             this.expiryTime = System.currentTimeMillis() + TOKEN_EXPIRATION_MS;
         }
-        
+
         public boolean isExpired() {
             return System.currentTimeMillis() > expiryTime;
         }
@@ -50,7 +51,7 @@ public class UserAuthenticator {
             lock.unlock();
         }
     }
-    
+
     public static void updateSessionRoom(String token, String roomName) {
         lock.lock();
         try {
@@ -73,24 +74,22 @@ public class UserAuthenticator {
                 System.out.println("Token not found");
                 return null;
             }
-            
+
             // Remove if expired
             if (session.isExpired()) {
                 activeSessions.remove(token);
                 System.out.println("Token expired and removed");
+                saveSessions();
                 return null;
             }
-            
+
             // Refresh expiration time on successful validation
             session.expiryTime = System.currentTimeMillis() + TOKEN_EXPIRATION_MS;
+            saveSessions(); // Persist the updated expiry
             return session;
         } finally {
             lock.unlock();
         }
-    }
-
-    static {
-        loadUsers(); // Load users on startup
     }
 
     // Load users from file
@@ -127,7 +126,7 @@ public class UserAuthenticator {
         }
     }
 
-        private static String hashPassword(String password, String salt) {
+    private static String hashPassword(String password, String salt) {
         try {
             MessageDigest md = MessageDigest.getInstance("SHA-256");
             byte[] hashedBytes = md.digest((salt + password).getBytes());
@@ -140,8 +139,7 @@ public class UserAuthenticator {
             throw new RuntimeException("Hashing failed", e);
         }
     }
-    
-    // Generate a random salt for each user
+
     private static String generateSalt() {
         byte[] salt = new byte[16];
         new java.security.SecureRandom().nextBytes(salt);
@@ -151,13 +149,12 @@ public class UserAuthenticator {
         }
         return sb.toString();
     }
-    
-    // Update the register method to store the salt
+
     public static boolean register(String username, String password) {
         lock.lock();
         try {
             if (userDatabase.containsKey(username)) return false;
-    
+
             String salt = generateSalt();
             String hashedPassword = hashPassword(password, salt);
             userDatabase.setProperty(username, salt + ":" + hashedPassword);
@@ -167,15 +164,14 @@ public class UserAuthenticator {
             lock.unlock();
         }
     }
-    
-    // Update the validate method to use the stored salt
+
     public static boolean validate(String username, String password) {
         String storedValue = userDatabase.getProperty(username);
         if (storedValue == null) return false;
-    
+
         String[] parts = storedValue.split(":");
         if (parts.length != 2) return false;
-    
+
         String salt = parts[0];
         String storedHash = parts[1];
         return storedHash.equals(hashPassword(password, salt));
@@ -184,7 +180,10 @@ public class UserAuthenticator {
     public static void cleanupExpiredSessions() {
         lock.lock();
         try {
-            activeSessions.entrySet().removeIf(entry -> entry.getValue().isExpired());
+            boolean removed = activeSessions.entrySet().removeIf(entry -> entry.getValue().isExpired());
+            if (removed) {
+                saveSessions();
+            }
         } finally {
             lock.unlock();
         }
@@ -215,7 +214,7 @@ public class UserAuthenticator {
                 System.out.println("No sessions file found");
                 return;
             }
-            
+
             try (InputStream input = new FileInputStream(file)) {
                 Properties sessionData = new Properties();
                 sessionData.load(input);
@@ -225,7 +224,7 @@ public class UserAuthenticator {
                         String username = parts[0];
                         long expiryTime = Long.parseLong(parts[1]);
                         String currentRoom = parts.length == 3 ? parts[2] : null;
-                        
+
                         // Only load if not expired
                         if (expiryTime > System.currentTimeMillis()) {
                             SessionData session = new SessionData(username);
