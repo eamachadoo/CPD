@@ -98,6 +98,10 @@ public class ClientHandler implements Runnable {
 
     private void handleAuth(String authCommand) {
         try {
+            if (this.currentUser != null) {
+                out.println("ERROR: Already authenticated as " + this.currentUser);
+                return;
+            }
             String[] parts = authCommand.split(Protocol.DELIMITER, 3);
             if (parts.length == 3) {
                 boolean isValid = UserAuthenticator.validate(parts[1], parts[2]);
@@ -116,27 +120,28 @@ public class ClientHandler implements Runnable {
         }
     }
 
+    // In ClientHandler.java, update the handleReconnect method:
     private void handleReconnect(String reconnectCommand) {
         try {
             String[] parts = reconnectCommand.split(" ", 2);
             if (parts.length == 2) {
                 UserAuthenticator.SessionData session = UserAuthenticator.validateToken(parts[1]);
-    
+
                 if (session == null) {
                     System.out.println("[SERVER] Invalid or expired token: " + parts[1]);
                     out.println(Protocol.RECONNECT_FAILED);
                     return;
                 }
-    
+
                 // Clear any existing room membership
                 if (this.currentRoom != null) {
                     roomManager.leaveRoom(this.currentRoom, this);
                 }
-    
+
                 this.currentToken = parts[1];
                 this.currentUser = session.username;
                 this.currentRoom = session.currentRoom;
-    
+
                 // Rejoin room if needed
                 if (currentRoom != null && roomManager.roomExists(currentRoom)) {
                     ChatRoom room = roomManager.getRoom(currentRoom);
@@ -156,7 +161,7 @@ public class ClientHandler implements Runnable {
                 } else {
                     this.currentRoom = null; // Room no longer exists
                 }
-    
+
                 out.println(Protocol.RECONNECT_SUCCESS);
                 System.out.println("[SERVER] User " + currentUser + " reconnected");
             } else {

@@ -3,8 +3,8 @@
 *.class
 
 # Room persistence data
-# room_data/
-# user_data/
+room_data/
+user_data/
 
 #SSL
 **/*.jks

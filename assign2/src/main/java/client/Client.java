@@ -77,18 +77,19 @@ public class Client {
         }
     }
 
+    // In Client.java, update the reconnect() method:
     private void reconnect() {
         if (isReconnecting) return;
         
         isReconnecting = true;
         int attempts = 0;
         boolean success = false;
+        final long RECONNECT_TIMEOUT_MS = 30000; // 30 seconds timeout
         long reconnectStartTime = System.currentTimeMillis();
-        final long RECONNECT_TIMEOUT_MS = 30 * 1000; // 30 seconds
         
         try {
             while (shouldReconnect && !success && 
-                   (System.currentTimeMillis() - reconnectStartTime) < RECONNECT_TIMEOUT_MS) {
+                (System.currentTimeMillis() - reconnectStartTime) < RECONNECT_TIMEOUT_MS) {
                 
                 attempts++;
                 System.out.println("Reconnection attempt " + attempts);
@@ -113,7 +114,7 @@ public class Client {
                                     success = true;
                                     break;
                                 } else if (Protocol.RECONNECT_FAILED.equals(response) || 
-                                          Protocol.TOKEN_EXPIRED.equals(response)) {
+                                        Protocol.TOKEN_EXPIRED.equals(response)) {
                                     System.out.println("Reconnect failed - token may be invalid");
                                     authToken = null; // Clear invalid token
                                     break;

@@ -244,6 +244,7 @@ public class RoomManager {
         }
     }
 
+    // In RoomManager.java, update the handleDisconnection method:
     public void handleDisconnection(ClientHandler client) {
         lock.lock();
         try {
@@ -251,8 +252,8 @@ public class RoomManager {
             // Just mark as disconnected in the ChatRoom if needed
             for (ChatRoom room : rooms.values()) {
                 if (room.hasClient(client)) {
-                    // Optional: mark client as disconnected but keep in room
-                    // This allows the same client to reconnect
+                    System.out.println("[SERVER] Client " + client.getCurrentUser() + 
+                        " disconnected but maintaining room state");
                 }
             }
         } finally {
