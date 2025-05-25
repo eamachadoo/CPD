@@ -14,6 +14,7 @@ public class ClientHandler implements Runnable {
     private BufferedReader in;
     private String currentUser;
     private String currentRoom;
+    private String currentToken;
 
     public ClientHandler(Socket socket, RoomManager roomManager) {
         this.clientSocket = socket;
@@ -49,6 +50,8 @@ public class ClientHandler implements Runnable {
     }
 
     private void processCommand(String command) {
+        System.out.println("[SERVER] Processing command: " + command); // Debug log
+    
         if (command.startsWith(Protocol.AUTH)) {
             handleAuth(command);
             return;
@@ -57,13 +60,17 @@ public class ClientHandler implements Runnable {
             handleRegister(command);
             return;
         }
-        
+        if (command.startsWith(Protocol.RECONNECT)) {
+            handleReconnect(command);
+            return;
+        }
+    
         // Require authentication for other commands
         if (currentUser == null) {
             out.println("ERROR: Not authenticated");
             return;
         }
-        
+    
         // Handle room commands
         if (command.startsWith(Protocol.CREATE_ROOM) || 
             command.startsWith(Protocol.JOIN_ROOM) ||
@@ -71,36 +78,99 @@ public class ClientHandler implements Runnable {
             command.startsWith(Protocol.WHEREAMI) ||
             command.startsWith(Protocol.LIST_ROOMS) ||
             command.startsWith(Protocol.DELETE_ROOM) ||
-            command.startsWith(Protocol.LEAVE_ROOM)) { // Add this line
+            command.startsWith(Protocol.LEAVE_ROOM)) {
             handleRoomCommands(command);
+            return;
         }
+    
         if (command.equals(Protocol.LOGOUT)) {
             handleLogout();
             return;
         }
+    
         if (command.startsWith(Protocol.CREATE_AI_ROOM)) {
             handleCreateAIRoom(command);
             return;
         }
+    
+        System.out.println("[SERVER] Unknown command: " + command); // Debug log
     }
 
     private void handleAuth(String authCommand) {
         try {
+            if (this.currentUser != null) {
+                out.println("ERROR: Already authenticated as " + this.currentUser);
+                return;
+            }
             String[] parts = authCommand.split(Protocol.DELIMITER, 3);
             if (parts.length == 3) {
                 boolean isValid = UserAuthenticator.validate(parts[1], parts[2]);
                 if (isValid) {
-                    this.currentUser = parts[1]; // Store authenticated username
-                    out.println(Protocol.AUTH_SUCCESS);
-                } else {
-                    out.println(Protocol.AUTH_FAILED);
+                    this.currentUser = parts[1];
+                    System.out.println("[SERVER] Generating token for user: " + currentUser); // Debug log
+                    this.currentToken = UserAuthenticator.generateToken(currentUser);
+                    out.println(Protocol.AUTH_SUCCESS + " " + currentToken);
+                    return;
                 }
-                return;
             }
+            out.println(Protocol.AUTH_FAILED);
         } catch (Exception e) {
             System.err.println("[SERVER] Auth error: " + e.getMessage());
+            out.println(Protocol.AUTH_FAILED);
         }
-        out.println(Protocol.AUTH_FAILED);
+    }
+
+    // In ClientHandler.java, update the handleReconnect method:
+    private void handleReconnect(String reconnectCommand) {
+        try {
+            String[] parts = reconnectCommand.split(" ", 2);
+            if (parts.length == 2) {
+                UserAuthenticator.SessionData session = UserAuthenticator.validateToken(parts[1]);
+
+                if (session == null) {
+                    System.out.println("[SERVER] Invalid or expired token: " + parts[1]);
+                    out.println(Protocol.RECONNECT_FAILED);
+                    return;
+                }
+
+                // Clear any existing room membership
+                if (this.currentRoom != null) {
+                    roomManager.leaveRoom(this.currentRoom, this);
+                }
+
+                this.currentToken = parts[1];
+                this.currentUser = session.username;
+                this.currentRoom = session.currentRoom;
+
+                // Rejoin room if needed
+                if (currentRoom != null && roomManager.roomExists(currentRoom)) {
+                    ChatRoom room = roomManager.getRoom(currentRoom);
+                    room.addClient(this);
+                    
+                    // Send join notification
+                    String joinMsg = String.format(Protocol.MSG_FORMAT,
+                        currentRoom, getCurrentTimestamp(), 
+                        "System", currentUser + " reconnected");
+                    room.addMessage(joinMsg);
+                    room.broadcast(joinMsg);
+                    
+                    // Send history
+                    for (String message : room.getMessageHistory()) {
+                        out.println(message);
+                    }
+                } else {
+                    this.currentRoom = null; // Room no longer exists
+                }
+
+                out.println(Protocol.RECONNECT_SUCCESS);
+                System.out.println("[SERVER] User " + currentUser + " reconnected");
+            } else {
+                out.println(Protocol.RECONNECT_FAILED);
+            }
+        } catch (Exception e) {
+            System.err.println("[SERVER] Reconnect error: " + e.getMessage());
+            out.println(Protocol.RECONNECT_FAILED);
+        }
     }
 
     private void handleRegister(String registerCommand) {
@@ -311,4 +381,18 @@ public class ClientHandler implements Runnable {
             room.broadcast(leaveMsg);
         }
     }
+
+    public String getCurrentToken() {
+        return currentToken;
+    }
+
+    public String getCurrentUser() {
+        return currentUser;
+    }
+
+    public String getCurrentRoom() {
+        return currentRoom;
+    }
+
+    
 }

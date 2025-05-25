@@ -1,0 +1,4 @@
+[Math][17:35] alice: solve 2x + 5 = 15
+[Math][17:36] Bot: AI Error: Cannot invoke "com.google.gson.JsonObject.get(String)" because "<local6>" is null
+[Math][17:36] Bot: AI Error: Cannot invoke "com.google.gson.JsonObject.get(String)" because "<local6>" is null
+[Math][17:39] alice: solve 2x + 5 = 15
