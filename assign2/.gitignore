@@ -1,0 +1,14 @@
+.qodo
+# Compiled class files
+*.class
+
+# Room persistence data
+room_data/
+user_data/
+
+#SSL
+**/*.jks
+*.cer
+
+# Build output
+target/
